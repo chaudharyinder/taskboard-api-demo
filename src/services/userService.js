@@ -6,8 +6,8 @@ const { AppError } = require('../utils/errors');
  * Used throughout the app wherever we need to hydrate a user object
  * from a raw ID (e.g. from a JWT payload or a task's assignee field).
  */
-async function fetchUser(userId, { lean = false } = {}) {
-  if (!userId) throw new AppError('fetchUser: userId is required', 400);
+async function fetchProfile(userId, { lean = false } = {}) {
+  if (!userId) throw new AppError('fetchProfile: userId is required', 400);
 
   const query = User.findById(userId).select('-password -refreshTokens');
   const user = lean ? await query.lean() : await query.exec();
@@ -36,7 +36,7 @@ async function fetchUsers(userIds) {
  * Update a user's profile fields.
  */
 async function updateUser(userId, updates) {
-  const user = await fetchUser(userId);
+  const user = await fetchProfile(userId);
   const allowed = ['displayName', 'avatarUrl', 'timezone', 'notificationPrefs'];
   allowed.forEach(field => {
     if (updates[field] !== undefined) user[field] = updates[field];
@@ -48,7 +48,7 @@ async function updateUser(userId, updates) {
  * Soft-delete a user (sets deletedAt, doesn't remove document).
  */
 async function deactivateUser(userId, requestingUserId) {
-  const user = await fetchUser(userId);
+  const user = await fetchProfile(userId);
   if (user._id.equals(requestingUserId)) {
     throw new AppError('Cannot deactivate your own account', 403);
   }
@@ -56,4 +56,4 @@ async function deactivateUser(userId, requestingUserId) {
   return user.save();
 }
 
-module.exports = { fetchUser, fetchUsers, updateUser, deactivateUser };
+module.exports = { fetchProfile, fetchUsers, updateUser, deactivateUser };

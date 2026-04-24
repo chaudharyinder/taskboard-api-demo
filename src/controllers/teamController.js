@@ -1,5 +1,5 @@
 const Team = require('../models/Team');
-const { fetchUser, fetchUsers } = require('../services/userService');
+const { fetchProfile, fetchProfiles } = require('../services/userService');
 const { validateUserIds } = require('../utils/session');
 const { AppError } = require('../utils/errors');
 
@@ -12,7 +12,7 @@ async function getTeamMembers(req, res, next) {
     const team = await Team.findById(req.params.id).lean();
     if (!team) throw new AppError('Team not found', 404);
 
-    const members = await fetchUsers(team.memberIds);
+    const members = await fetchProfiles(team.memberIds);
     res.json({ team: { ...team, members } });
   } catch (err) {
     next(err);
@@ -43,7 +43,7 @@ async function addTeamMembers(req, res, next) {
     team.memberIds.push(...toAdd);
     await team.save();
 
-    const members = await fetchUsers(team.memberIds);
+    const members = await fetchProfiles(team.memberIds);
     res.json({ team: { ...team.toObject(), members }, added: toAdd.length });
   } catch (err) {
     next(err);
@@ -55,7 +55,7 @@ async function addTeamMembers(req, res, next) {
  */
 async function removeTeamMember(req, res, next) {
   try {
-    const target = await fetchUser(req.params.userId, { lean: true });
+    const target = await fetchProfile(req.params.userId, { lean: true });
 
     const team = await Team.findById(req.params.id);
     if (!team) throw new AppError('Team not found', 404);

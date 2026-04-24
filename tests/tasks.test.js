@@ -1,6 +1,6 @@
 const request = require('supertest');
 const app = require('../src/server');
-const { fetchUser } = require('../src/services/userService');
+const { fetchProfile } = require('../src/services/userService');
 
 jest.mock('../src/services/userService');
 
@@ -11,7 +11,7 @@ const MOCK_USER = {
   deletedAt: null,
 };
 
-beforeEach(() => fetchUser.mockResolvedValue(MOCK_USER));
+beforeEach(() => fetchProfile.mockResolvedValue(MOCK_USER));
 afterEach(() => jest.clearAllMocks());
 
 describe('POST /tasks', () => {
@@ -25,12 +25,12 @@ describe('POST /tasks', () => {
         priority: 'high',
       });
 
-    // fetchUser is called once in authenticate middleware, once to validate assignee
-    expect(fetchUser).toHaveBeenCalledWith(MOCK_USER._id);
+    // fetchProfile is called once in authenticate middleware, once to validate assignee
+    expect(fetchProfile).toHaveBeenCalledWith(MOCK_USER._id);
   });
 
   it('rejects assignment to a non-existent user', async () => {
-    fetchUser
+    fetchProfile
       .mockResolvedValueOnce(MOCK_USER)       // authenticate middleware
       .mockRejectedValueOnce({ status: 404, message: 'User not found' }); // assignee check
 
@@ -50,16 +50,16 @@ describe('PATCH /tasks/:id/assign', () => {
       .set('Authorization', 'Bearer valid-test-token')
       .send({ assigneeId: MOCK_USER._id });
 
-    expect(fetchUser).toHaveBeenCalledWith(MOCK_USER._id);
+    expect(fetchProfile).toHaveBeenCalledWith(MOCK_USER._id);
   });
 });
 
 describe('GET /tasks (filtered by assigneeId)', () => {
-  it('validates the filter assigneeId via fetchUser', async () => {
+  it('validates the filter assigneeId via fetchProfile', async () => {
     await request(app)
       .get(`/tasks?assigneeId=${MOCK_USER._id}`)
       .set('Authorization', 'Bearer valid-test-token');
 
-    expect(fetchUser).toHaveBeenCalledWith(MOCK_USER._id);
+    expect(fetchProfile).toHaveBeenCalledWith(MOCK_USER._id);
   });
 });

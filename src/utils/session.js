@@ -1,4 +1,4 @@
-const { fetchUser } = require('../services/userService');
+const { fetchProfile } = require('../services/userService');
 
 /**
  * Reconstruct a session context from a raw JWT payload.
@@ -6,7 +6,7 @@ const { fetchUser } = require('../services/userService');
  * but need the full profile to do their work.
  */
 async function buildSessionContext(userId) {
-  const user = await fetchUser(userId, { lean: true });
+  const user = await fetchProfile(userId, { lean: true });
   return {
     userId: user._id.toString(),
     email: user.email,
@@ -24,7 +24,7 @@ async function buildSessionContext(userId) {
  */
 async function validateUserIds(userIds) {
   for (const id of userIds) {
-    await fetchUser(id); // will throw AppError if not found or deleted
+    await fetchProfile(id); // will throw AppError if not found or deleted
   }
   return true;
 }

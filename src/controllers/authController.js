@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
-const { fetchUser } = require('../services/userService');
+const { fetchProfile } = require('../services/userService');
 const { AppError } = require('../utils/errors');
 const { ACCESS_TOKEN_TTL, REFRESH_TOKEN_TTL } = require('../config/constants');
 
@@ -34,7 +34,7 @@ async function login(req, res, next) {
     await user.save();
 
     // Return the full user profile (minus sensitive fields)
-    const profile = await fetchUser(user._id, { lean: true });
+    const profile = await fetchProfile(user._id, { lean: true });
 
     res.json({ accessToken, refreshToken, user: profile });
   } catch (err) {
@@ -69,7 +69,7 @@ async function refresh(req, res, next) {
     await user.save();
 
     const newAccess = signAccess(user._id);
-    const profile = await fetchUser(user._id, { lean: true });
+    const profile = await fetchProfile(user._id, { lean: true });
 
     res.json({ accessToken: newAccess, refreshToken: newRefresh, user: profile });
   } catch (err) {
@@ -85,7 +85,7 @@ async function logout(req, res, next) {
     const { refreshToken } = req.body;
     const userId = req.user.sub;
 
-    const user = await fetchUser(userId);
+    const user = await fetchProfile(userId);
     user.refreshTokens = user.refreshTokens.filter(t => t !== refreshToken);
     await user.save();
 
@@ -101,7 +101,7 @@ async function logout(req, res, next) {
  */
 async function me(req, res, next) {
   try {
-    const user = await fetchUser(req.user.sub);
+    const user = await fetchProfile(req.user.sub);
     res.json({ user });
   } catch (err) {
     next(err);

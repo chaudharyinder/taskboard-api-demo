@@ -1,4 +1,4 @@
-const { fetchUser } = require('./userService');
+const { fetchProfile } = require('./userService');
 
 const NOTIFICATION_TEMPLATES = {
   'task.assigned': (from, taskId) =>
@@ -16,7 +16,7 @@ const NOTIFICATION_TEMPLATES = {
  * Fetches the sender's profile so we can include their display name.
  */
 async function notify(recipientId, { type, taskId, fromUserId }) {
-  const from = await fetchUser(fromUserId, { lean: true });
+  const from = await fetchProfile(fromUserId, { lean: true });
 
   const templateFn = NOTIFICATION_TEMPLATES[type];
   if (!templateFn) {

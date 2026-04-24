@@ -1,6 +1,6 @@
 const request = require('supertest');
 const app = require('../src/server');
-const { fetchUser, fetchUsers } = require('../src/services/userService');
+const { fetchProfile, fetchProfiles } = require('../src/services/userService');
 
 jest.mock('../src/services/userService');
 
@@ -21,8 +21,8 @@ const BOB = {
 };
 
 beforeEach(() => {
-  fetchUser.mockResolvedValue(ALICE);
-  fetchUsers.mockResolvedValue([ALICE, BOB]);
+  fetchProfile.mockResolvedValue(ALICE);
+  fetchProfiles.mockResolvedValue([ALICE, BOB]);
 });
 
 afterEach(() => jest.clearAllMocks());
@@ -34,12 +34,12 @@ describe('GET /users/:id', () => {
       .set('Authorization', 'Bearer valid-test-token');
 
     expect(res.status).toBe(200);
-    expect(fetchUser).toHaveBeenCalledWith(ALICE._id);
+    expect(fetchProfile).toHaveBeenCalledWith(ALICE._id);
     expect(res.body.user.email).toBe('alice@example.com');
   });
 
-  it('propagates 404 when fetchUser throws', async () => {
-    fetchUser.mockRejectedValueOnce({ status: 404, message: 'User not found' });
+  it('propagates 404 when fetchProfile throws', async () => {
+    fetchProfile.mockRejectedValueOnce({ status: 404, message: 'User not found' });
 
     const res = await request(app)
       .get('/users/nonexistent')
@@ -56,18 +56,18 @@ describe('GET /users?ids=...', () => {
       .set('Authorization', 'Bearer valid-test-token');
 
     expect(res.status).toBe(200);
-    expect(fetchUsers).toHaveBeenCalledWith([ALICE._id, BOB._id]);
+    expect(fetchProfiles).toHaveBeenCalledWith([ALICE._id, BOB._id]);
     expect(res.body.users).toHaveLength(2);
   });
 });
 
 describe('GET /users/:id/tasks', () => {
-  it('calls fetchUser to hydrate the user before querying tasks', async () => {
+  it('calls fetchProfile to hydrate the user before querying tasks', async () => {
     const res = await request(app)
       .get(`/users/${ALICE._id}/tasks`)
       .set('Authorization', 'Bearer valid-test-token');
 
-    expect(fetchUser).toHaveBeenCalledWith(
+    expect(fetchProfile).toHaveBeenCalledWith(
       ALICE._id,
       expect.objectContaining({ lean: true })
     );
