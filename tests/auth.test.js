@@ -1,6 +1,6 @@
 const request = require('supertest');
 const app = require('../src/server');
-const { fetchUser } = require('../src/services/userService');
+const { fetchProfile } = require('../src/services/userService');
 
 jest.mock('../src/services/userService');
 
@@ -14,7 +14,7 @@ const MOCK_USER = {
 };
 
 beforeEach(() => {
-  fetchUser.mockResolvedValue(MOCK_USER);
+  fetchProfile.mockResolvedValue(MOCK_USER);
 });
 
 afterEach(() => jest.clearAllMocks());
@@ -36,12 +36,12 @@ describe('POST /auth/login', () => {
     expect(res.status).toBe(400);
   });
 
-  it('calls fetchUser after successful credential check', async () => {
+  it('calls fetchProfile after successful credential check', async () => {
     await request(app)
       .post('/auth/login')
       .send({ email: 'alice@example.com', password: 'correct-password' });
 
-    expect(fetchUser).toHaveBeenCalledWith(MOCK_USER._id, expect.objectContaining({ lean: true }));
+    expect(fetchProfile).toHaveBeenCalledWith(MOCK_USER._id, expect.objectContaining({ lean: true }));
   });
 });
 
@@ -52,7 +52,7 @@ describe('GET /auth/me', () => {
       .set('Authorization', 'Bearer valid-test-token');
 
     expect(res.status).toBe(200);
-    expect(fetchUser).toHaveBeenCalledTimes(2); // once in authenticate middleware, once in me()
+    expect(fetchProfile).toHaveBeenCalledTimes(2); // once in authenticate middleware, once in me()
     expect(res.body.user.displayName).toBe('Alice Chen');
   });
 });
@@ -65,6 +65,6 @@ describe('POST /auth/logout', () => {
       .send({ refreshToken: 'some-refresh-token' });
 
     expect(res.status).toBe(200);
-    expect(fetchUser).toHaveBeenCalled();
+    expect(fetchProfile).toHaveBeenCalled();
   });
 });

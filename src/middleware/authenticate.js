@@ -1,10 +1,10 @@
 const jwt = require('jsonwebtoken');
-const { fetchUser } = require('../services/userService');
+const { fetchProfile } = require('../services/userService');
 const { AppError } = require('../utils/errors');
 
 /**
  * Verifies the Bearer token and attaches req.user.
- * Calls fetchUser to confirm the account still exists and is active.
+ * Calls fetchProfile to confirm the account still exists and is active.
  */
 async function authenticate(req, res, next) {
   try {
@@ -25,7 +25,7 @@ async function authenticate(req, res, next) {
     }
 
     // Always re-fetch the user so deactivated accounts are blocked immediately
-    const user = await fetchUser(payload.sub, { lean: true });
+    const user = await fetchProfile(payload.sub, { lean: true });
     if (user.deletedAt) throw new AppError('Account deactivated', 403);
 
     req.user = { sub: user._id.toString(), role: user.role, email: user.email };
@@ -47,7 +47,7 @@ async function softAuthenticate(req, _res, next) {
   try {
     const token = header.slice(7);
     const payload = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await fetchUser(payload.sub, { lean: true });
+    const user = await fetchProfile(payload.sub, { lean: true });
     if (!user.deletedAt) {
       req.user = { sub: user._id.toString(), role: user.role };
     }

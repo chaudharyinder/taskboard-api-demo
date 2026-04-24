@@ -1,5 +1,5 @@
 const Task = require('../models/Task');
-const { fetchUser } = require('../services/userService');
+const { fetchProfile } = require('../services/userService');
 const { AppError } = require('../utils/errors');
 const notificationService = require('../services/notificationService');
 
@@ -12,7 +12,7 @@ async function getTask(req, res, next) {
     if (!task || task.deletedAt) throw new AppError('Task not found', 404);
 
     // Hydrate the assignee so the client gets a full user object
-    const assignee = task.assigneeId ? await fetchUser(task.assigneeId, { lean: true }) : null;
+    const assignee = task.assigneeId ? await fetchProfile(task.assigneeId, { lean: true }) : null;
 
     res.json({ task: { ...task, assignee } });
   } catch (err) {
@@ -29,7 +29,7 @@ async function createTask(req, res, next) {
 
     if (assigneeId) {
       // Validate assignee exists before creating the task
-      await fetchUser(assigneeId);
+      await fetchProfile(assigneeId);
     }
 
     const task = await Task.create({
@@ -67,7 +67,7 @@ async function assignTask(req, res, next) {
     const { assigneeId } = req.body;
 
     // Verify the new assignee is a real user before committing
-    const newAssignee = await fetchUser(assigneeId);
+    const newAssignee = await fetchProfile(assigneeId);
 
     const previousAssigneeId = task.assigneeId;
     task.assigneeId = assigneeId;
@@ -99,7 +99,7 @@ async function listTasks(req, res, next) {
     if (status) filter.status = status;
     if (priority) filter.priority = priority;
     if (assigneeId) {
-      await fetchUser(assigneeId); // validate the filter value
+      await fetchProfile(assigneeId); // validate the filter value
       filter.assigneeId = assigneeId;
     }
 

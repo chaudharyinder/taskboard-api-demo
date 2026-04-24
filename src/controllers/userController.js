@@ -1,4 +1,4 @@
-const { fetchUser, fetchUsers, updateUser, deactivateUser } = require('../services/userService');
+const { fetchProfile, fetchProfiles, updateUser, deactivateUser } = require('../services/userService');
 const { AppError } = require('../utils/errors');
 const { logAuditEvent } = require('../utils/audit');
 
@@ -7,7 +7,7 @@ const { logAuditEvent } = require('../utils/audit');
  */
 async function getUser(req, res, next) {
   try {
-    const user = await fetchUser(req.params.id);
+    const user = await fetchProfile(req.params.id);
     res.json({ user });
   } catch (err) {
     next(err);
@@ -22,7 +22,7 @@ async function getUsers(req, res, next) {
   try {
     const ids = req.query.ids ? req.query.ids.split(',') : [];
     if (ids.length > 50) throw new AppError('Cannot fetch more than 50 users at once', 400);
-    const users = await fetchUsers(ids);
+    const users = await fetchProfiles(ids);
     res.json({ users, total: users.length });
   } catch (err) {
     next(err);
@@ -79,7 +79,7 @@ async function deleteUser(req, res, next) {
  */
 async function getUserTasks(req, res, next) {
   try {
-    const user = await fetchUser(req.params.id, { lean: true });
+    const user = await fetchProfile(req.params.id, { lean: true });
     const Task = require('../models/Task');
     const tasks = await Task.find({ assigneeId: user._id, deletedAt: null })
       .sort({ dueDate: 1, priority: -1 })
